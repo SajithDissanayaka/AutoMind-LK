@@ -1,66 +1,145 @@
-import { useState } from "react";
-import { checkBackendHealth } from "./services/api";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    useNavigate
+} from "react-router";
+
+import { AuthProvider } from "./context/AuthContext";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
+import RoleRedirect from "./routes/RoleRedirect";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import MechanicDashboard from "./pages/MechanicDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import Unauthorized from "./pages/Unauthorized";
+import NotFound from "./pages/NotFound";
+
+
+function LoginPage() {
+
+    const navigate = useNavigate();
+
+    return (
+        <Login
+            onRegister={() => navigate("/register")}
+        />
+    );
+}
+
+
+function RegisterPage() {
+
+    const navigate = useNavigate();
+
+    return (
+        <Register
+            onLogin={() => navigate("/login")}
+        />
+    );
+}
+
 
 function App() {
 
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    const handleCheckConnection = async () => {
-
-        setLoading(true);
-        setError(null);
-        setData(null);
-
-        try {
-
-            const result = await checkBackendHealth();
-            setData(result);
-
-        } catch (err) {
-
-            setError(err.message);
-
-        } finally {
-
-            setLoading(false);
-
-        }
-    };
-
     return (
-        <main style={{ padding: "40px" }}>
+        <BrowserRouter>
 
-            <h1>AutoMind LK</h1>
+            <AuthProvider>
 
-            <p>Frontend and Backend Integration Test</p>
+                <Routes>
 
-            <button
-                onClick={handleCheckConnection}
-                disabled={loading}
-            >
-                {loading
-                    ? "Connecting..."
-                    : "Check Backend Connection"}
-            </button>
+                    <Route
+                        path="/"
+                        element={<RoleRedirect />}
+                    />
 
-            {data && (
-                <div style={{ color: "green" }}>
-                    <h3>Backend Connected Successfully</h3>
-                    <p>Status: {data.status}</p>
-                    <p>Service: {data.service}</p>
-                </div>
-            )}
+                    {/* Guest Routes */}
 
-            {error && (
-                <div style={{ color: "red" }}>
-                    <h3>Connection Failed</h3>
-                    <p>{error}</p>
-                </div>
-            )}
+                    <Route element={<GuestRoute />}>
 
-        </main>
+                        <Route
+                            path="/login"
+                            element={<LoginPage />}
+                        />
+
+                        <Route
+                            path="/register"
+                            element={<RegisterPage />}
+                        />
+
+                    </Route>
+
+
+                    {/* Customer Routes */}
+
+                    <Route element={
+                        <ProtectedRoute
+                            allowedRoles={["customer"]}
+                        />
+                    }>
+
+                        <Route
+                            path="/dashboard"
+                            element={<Dashboard />}
+                        />
+
+                    </Route>
+
+
+                    {/* Mechanic Routes */}
+
+                    <Route element={
+                        <ProtectedRoute
+                            allowedRoles={["mechanic"]}
+                        />
+                    }>
+
+                        <Route
+                            path="/mechanic/dashboard"
+                            element={<MechanicDashboard />}
+                        />
+
+                    </Route>
+
+
+                    {/* Admin Routes */}
+
+                    <Route element={
+                        <ProtectedRoute
+                            allowedRoles={["admin"]}
+                        />
+                    }>
+
+                        <Route
+                            path="/admin/dashboard"
+                            element={<AdminDashboard />}
+                        />
+
+                    </Route>
+
+
+                    {/* Error Pages */}
+
+                    <Route
+                        path="/unauthorized"
+                        element={<Unauthorized />}
+                    />
+
+                    <Route
+                        path="*"
+                        element={<NotFound />}
+                    />
+
+                </Routes>
+
+            </AuthProvider>
+
+        </BrowserRouter>
     );
 }
 
