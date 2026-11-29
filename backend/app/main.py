@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import engine
+from app.api.v1.routes.auth import router as auth_router
 
 app = FastAPI(
     title="AutoMind LK API",
@@ -22,7 +23,7 @@ app.add_middleware(
     allow_origins=origins,
     allow_credentials=False,
     allow_methods=["GET"],
-    allow_headers=["Content-Type"]
+    allow_headers=["Content-Type","Authorization"]
 )
 
 
@@ -60,3 +61,5 @@ def readiness_check():
             status_code=503,
             detail="Database connection unavailable"
         )
+
+app.include_router(auth_router,prefix="/api/v1")
