@@ -9,11 +9,12 @@ from uuid import UUID
 
 from app.schemas.vehicle import (
     VehicleCreate,
+    VehicleUpdate,
     VehicleResponse,
-    VehicalListResponse
+    VehicleListResponse
 )
 
-from app.services.vehicle_service import create_vehicle,get_vehicles,get_vehicle_by_id
+from app.services.vehicle_service import create_vehicle,get_vehicles,get_vehicle_by_id, update_vehicle,vehicle_update
 
 from uuid import UUID
 from fastapi import Query
@@ -116,5 +117,35 @@ def vehicle_details(
         vehicle_id=vehicle_id,
 
         owner_id=current_user.id
+
+    )
+
+@router.patch(
+    "/{vehicle_id}",
+    response_model=VehicleResponse
+)
+def edit_vehicle(
+
+    vehicle_id: UUID,
+
+    vehicle_data: VehicleUpdate,
+
+    db: Session = Depends(get_db),
+
+    current_user: Profile = Depends(
+        require_roles(UserRole.CUSTOMER)
+    )
+
+):
+
+    return update_vehicle(
+
+        db=db,
+
+        vehicle_id=vehicle_id,
+
+        owner_id=current_user.id,
+
+        vehicle_data=vehicle_data
 
     )
