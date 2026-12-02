@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import {
     getVehicles,
-    getVehicleById
+    getVehicleById,
+    updateVehicle
 } from "../services/vehicleService";
 
 
@@ -23,6 +24,14 @@ function VehicleListTest() {
     const [loading, setLoading] = useState(false);
 
     const [error, setError] = useState("");
+
+    const [editing, setEditing] = useState(null);
+
+    const [editMileage, setEditMileage] = useState("");
+
+    const [editColor, setEditColor] = useState("");
+
+    const [success, setSuccess] = useState("");
 
 
     const loadVehicles = async (targetPage = 1) => {
@@ -80,6 +89,98 @@ function VehicleListTest() {
 
         }
     };
+    
+const handleUpdate = async (event) => {
+
+    event.preventDefault();
+
+    if (!editing) {
+        return;
+    }
+
+    setError("");
+    setSuccess("");
+
+    const mileage = Number(editMileage);
+
+    if (
+        !editMileage.trim() ||
+        !Number.isInteger(mileage) ||
+        mileage < 0 ||
+        mileage > 2147483647
+    ) {
+
+        setError("Please enter a valid mileage.");
+
+        return;
+    }
+
+    const payload = {};
+
+    if (mileage !== editing.mileage_km) {
+
+        payload.mileage_km = mileage;
+    }
+
+    const color = editColor.trim() || null;
+
+    if (color !== editing.color) {
+
+        payload.color = color;
+    }
+
+    if (Object.keys(payload).length === 0) {
+
+        setError("No changes detected.");
+
+        return;
+    }
+
+    setLoading(true);
+
+    try {
+
+        const updatedVehicle = await updateVehicle(
+            editing.id,
+            payload
+        );
+
+        setVehicles(previous =>
+            previous.map(vehicle =>
+
+                vehicle.id === updatedVehicle.id
+
+                    ? updatedVehicle
+
+                    : vehicle
+            )
+        );
+
+        setSelected(previous =>
+
+            previous?.id === updatedVehicle.id
+
+                ? updatedVehicle
+
+                : previous
+        );
+
+        setEditing(null);
+
+        setSuccess(
+            "Vehicle updated successfully."
+        );
+
+    } catch (err) {
+
+        setError(err.message);
+
+    } finally {
+
+        setLoading(false);
+
+    }
+};
 
 
     return (
@@ -142,6 +243,12 @@ function VehicleListTest() {
                     >
                         View Details
                     </button>
+                    <button
+                        disabled={loading}
+                        onClick={() => handleEdit(vehicle)}
+                        style={{ marginLeft: "10px" }}>
+                        Edit Vehicle
+                    </button>
 
                 </div>
 
@@ -184,6 +291,82 @@ function VehicleListTest() {
                 </div>
 
             )}
+
+            {editing && (
+
+    <form
+        onSubmit={handleUpdate}
+        style={{
+            border: "1px solid #ccc",
+            padding: "20px",
+            marginTop: "20px"
+        }}
+    >
+
+        <h3>
+            Edit {editing.brand} {editing.model}
+        </h3>
+
+        <label htmlFor="editMileage">
+            Mileage (km)
+        </label>
+
+        <input
+            id="editMileage"
+            type="number"
+            min="0"
+            max="2147483647"
+            step="1"
+            value={editMileage}
+            onChange={(e) =>
+                setEditMileage(e.target.value)
+            }
+            required
+        />
+
+        <br /><br />
+
+        <label htmlFor="editColor">
+            Colour
+        </label>
+
+        <input
+            id="editColor"
+            type="text"
+            maxLength={50}
+            value={editColor}
+            onChange={(e) =>
+                setEditColor(e.target.value)
+            }
+        />
+
+        <br /><br />
+
+        <button
+            type="submit"
+            disabled={loading}
+        >
+            {loading ? "Saving..." : "Save Changes"}
+        </button>
+
+        <button
+            type="button"
+            disabled={loading}
+            onClick={() => setEditing(null)}
+            style={{ marginLeft: "10px" }}
+        >
+            Cancel
+        </button>
+
+    </form>
+
+)}
+
+{success && (
+    <p role="status" style={{ color: "green" }}>
+        {success}
+    </p>
+)}
 
         </section>
     );

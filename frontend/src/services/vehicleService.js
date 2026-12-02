@@ -129,3 +129,44 @@ export async function getVehicleById(vehicleId) {
 
     return result;
 }
+
+export async function updateVehicle(
+    vehicleId,
+    vehicleData
+) {
+
+    const token = await getVehicleAccessToken();
+
+    const response = await fetch(
+
+        `${import.meta.env.VITE_API_BASE_URL}/vehicles/${encodeURIComponent(vehicleId)}`,
+
+        {
+            method: "PATCH",
+
+            headers: {
+                "Content-Type": "application/json",
+
+                Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify(vehicleData)
+        }
+
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            typeof result.detail === "string"
+                ? result.detail
+                : JSON.stringify(
+                    result.detail || result
+                )
+        );
+    }
+
+    return result;
+}
