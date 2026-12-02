@@ -7,7 +7,7 @@ from sqlalchemy import (String,Text,Boolean,DateTime,text)
 
 from sqlalchemy.dialects.postgresql import (UUID,ENUM)
 
-from sqlalchemy.orm import (Mapped,mapped_column)
+from sqlalchemy.orm import (Mapped,mapped_column,relationship)
 
 from app.core.base import Base
 
@@ -78,3 +78,8 @@ class Profile(Base):
         nullable=False,
         server_default=text("now()")
     )
+    vehicles = relationship(
+    "Vehicle",
+    back_populates="owner",
+    passive_deletes="all"
+)
