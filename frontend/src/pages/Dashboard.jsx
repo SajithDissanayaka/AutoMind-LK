@@ -2,6 +2,8 @@ import { useState, useEffect} from "react";
 
 import { useAuth } from "../context/AuthContext";
 import { logoutUser, getMyProfile, checkRoleAccess } from "../services/authService";
+import { registerVehicle } from "../services/vehicleService";
+import VehicleListTest from "../components/VehicleListTest";
 
 
 function Dashboard() {
@@ -52,6 +54,44 @@ function Dashboard() {
         setAccessError(err.message);
 
     }
+    const [vehicleResult, setVehicleResult] = useState(null);
+const [vehicleError, setVehicleError] = useState("");
+const [vehicleLoading, setVehicleLoading] = useState(false);
+
+const handleVehicleTest = async () => {
+
+    setVehicleError("");
+    setVehicleResult(null);
+    setVehicleLoading(true);
+
+    try {
+
+        const result = await registerVehicle({
+            brand: "Toyota",
+            model: "Prius",
+            manufacture_year: 2018,
+            registration_number: "ABC-1234",
+            vehicle_type: "car",
+            fuel_type: "hybrid",
+            transmission: "automatic",
+            engine_capacity_cc: 1800,
+            mileage_km: 85000,
+            color: "White",
+            condition: "used"
+        });
+
+        setVehicleResult(result);
+
+    } catch (err) {
+
+        setVehicleError(err.message);
+
+    } finally {
+
+        setVehicleLoading(false);
+
+    }
+};
 };
 
 
@@ -189,6 +229,43 @@ useEffect(() => {
     return () => {
         active = false;
     };
+
+    <section style={{ marginTop: "30px" }}>
+
+    <h3>Vehicle Registration Test</h3>
+
+    <button
+        onClick={handleVehicleTest}
+        disabled={vehicleLoading}
+    >
+        {vehicleLoading
+            ? "Registering..."
+            : "Register Test Vehicle"}
+    </button>
+
+    {vehicleResult && (
+        <div style={{ color: "green" }}>
+
+            <h3>Vehicle Registered Successfully</h3>
+
+            <p>Brand: {vehicleResult.brand}</p>
+
+            <p>Model: {vehicleResult.model}</p>
+
+            <p>Vehicle ID: {vehicleResult.id}</p>
+
+            <p>Owner ID: {vehicleResult.owner_id}</p>
+
+        </div>
+    )}
+
+    {vehicleError && (
+        <p role="alert" style={{ color: "red" }}>
+            {vehicleError}
+        </p>
+    )}
+
+</section>
 
 }, []);
 
