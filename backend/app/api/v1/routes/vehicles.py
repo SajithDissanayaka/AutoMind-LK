@@ -5,13 +5,18 @@ from app.core.database import get_db
 from app.core.permissions import require_roles
 
 from app.models.profile import Profile, UserRole
+from uuid import UUID
 
 from app.schemas.vehicle import (
     VehicleCreate,
-    VehicleResponse
+    VehicleResponse,
+    VehicalListResponse
 )
 
-from app.services.vehicle_service import create_vehicle
+from app.services.vehicle_service import create_vehicle,get_vehicles,get_vehicle_by_id
+
+from uuid import UUID
+from fastapi import Query
 
 
 router = APIRouter(
@@ -41,4 +46,75 @@ def register_vehicle(
         db=db,
         vehicle_data=vehicle_data,
         owner_id=current_user.id
+    )
+
+
+@router.get(
+    "",
+    response_model=VehicleListResponse
+)
+def list_vehicles(
+
+    page: int = Query(
+        default=1,
+        ge=1
+    ),
+
+    page_size: int = Query(
+        default=10,
+        ge=1,
+        le=100
+    ),
+
+    search: str | None = Query(
+        default=None,
+        max_length=100
+    ),
+
+    db: Session = Depends(get_db),
+
+    current_user: Profile = Depends(
+        require_roles(UserRole.CUSTOMER)
+    )
+
+):
+
+    return get_vehicles(
+
+        db=db,
+
+        owner_id=current_user.id,
+
+        page=page,
+
+        page_size=page_size,
+
+        search=search
+
+    )
+
+@router.get(
+    "/{vehicle_id}",
+    response_model=VehicleResponse
+)
+def vehicle_details(
+
+    vehicle_id: UUID,
+
+    db: Session = Depends(get_db),
+
+    current_user: Profile = Depends(
+        require_roles(UserRole.CUSTOMER)
+    )
+
+):
+
+    return get_vehicle_by_id(
+
+        db=db,
+
+        vehicle_id=vehicle_id,
+
+        owner_id=current_user.id
+
     )
