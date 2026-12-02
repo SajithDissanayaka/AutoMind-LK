@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.database import engine
 from app.api.v1.routes.auth import router as auth_router
+from app.api.v1.routes.vehicles import router as vehicle_router
 
 app = FastAPI(
     title="AutoMind LK API",
@@ -22,7 +23,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET","POST"],
     allow_headers=["Content-Type","Authorization"]
 )
 
@@ -63,3 +64,4 @@ def readiness_check():
         )
 
 app.include_router(auth_router,prefix="/api/v1")
+app.include_router(vehicle_router,prefix="/api/v1")
